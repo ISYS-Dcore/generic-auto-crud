@@ -45,6 +45,7 @@ import java.util.Objects;
 * @author domingos.fernando
 **/
 @Slf4j
+@Deprecated(forRemoval = true, since = "v0.7.5")
 public abstract class CustomRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     // 400
