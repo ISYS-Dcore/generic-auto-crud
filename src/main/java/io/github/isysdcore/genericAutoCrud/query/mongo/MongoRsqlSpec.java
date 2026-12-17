@@ -108,7 +108,7 @@ public class MongoRsqlSpec<T> {
      * regex metacharacters in the literal portions so that only '*' acts as a
      * wildcard (matching any sequence of characters).
      */
-    private String wildcardToRegex(String wildcard) {
+    static String wildcardToRegex(String wildcard) {
         String[] parts = wildcard.split("\\*", -1);
         StringBuilder sb = new StringBuilder("^");
         for (int i = 0; i < parts.length; i++) {

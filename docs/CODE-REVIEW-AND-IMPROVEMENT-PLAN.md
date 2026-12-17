@@ -49,6 +49,13 @@ documented residual risk. **A future migration to Spring Boot 4 is planned** —
 - Test scaffolding moved from `src/main` to `src/test` and published as a
   `-tests` classifier via `maven-jar-plugin` `test-jar`; test-only dependencies
   moved to `test` scope (§4.5, §4.6).
+- `AuditLog` fixed: added `@Entity`, `@Table(name = "audit_log")`,
+  `@GeneratedValue`, and replaced `@Data` with `@Getter`/`@Setter` (§4.4).
+- JUnit consolidated on Jupiter: `AppTest` migrated to JUnit 5 and the JUnit 4
+  dependency removed; 14 unit tests added for `FileStorageService`,
+  `DefaultSearchParameters`, `DateUtils` and `MongoRsqlSpec` (§4.5, §4.6).
+- OWASP `dependency-check` added as an opt-in `security-scan` Maven profile
+  (`mvn -Psecurity-scan verify`) for CI reproduction of the CVE scan.
 
 ---
 

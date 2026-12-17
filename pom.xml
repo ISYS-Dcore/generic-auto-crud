@@ -42,7 +42,6 @@
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
     <maven.compiler.release>21</maven.compiler.release>
-    <junit.version>4.13.2</junit.version>
     <jakarta.version>3.1.0</jakarta.version>
     <jakarta.security.version>4.0.0</jakarta.security.version>
     <lombok.version>1.18.30</lombok.version>
@@ -103,14 +102,6 @@
       <scope>test</scope>
     </dependency>
     <!-- END of Spring Framework dependencies-->
-<!-- BEGIN Test Dependencies -->
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <version>${junit.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <!-- END Test Dependencies -->
     <!-- BEGIN MAP Dependencies -->
     <dependency>
       <groupId>org.mapstruct</groupId>
@@ -297,4 +288,33 @@
         </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>security-scan</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.owasp</groupId>
+            <artifactId>dependency-check-maven</artifactId>
+            <version>13.1.0</version>
+            <configuration>
+              <failBuildOnCVSS>7</failBuildOnCVSS>
+              <formats>
+                <format>HTML</format>
+                <format>JSON</format>
+              </formats>
+            </configuration>
+            <executions>
+              <execution>
+                <goals>
+                  <goal>check</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
