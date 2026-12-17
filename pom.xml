@@ -46,50 +46,60 @@
     <jakarta.version>3.1.0</jakarta.version>
     <jakarta.security.version>4.0.0</jakarta.security.version>
     <lombok.version>1.18.30</lombok.version>
-    <hibernate.version>6.4.4.Final</hibernate.version>
     <rsql-parser.version>2.1.0</rsql-parser.version>
-    <apache-tomcat.version>11.0.21</apache-tomcat.version>
     <apache-commons.version>1.14.1</apache-commons.version>
     <json-smart.version>2.5.2</json-smart.version>
   </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Pin Jackson ahead of Boot's BOM to keep it on a CVE-free release -->
+      <dependency>
+        <groupId>com.fasterxml.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>2.21.10</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>3.5.16</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
 <!-- BEGIN of Spring Framework dependencies-->
     <dependency>
       <groupId>org.springframework.data</groupId>
       <artifactId>spring-data-jpa</artifactId>
-      <version>3.5.4</version>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-web</artifactId>
-      <version>7.0.7</version>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-webmvc</artifactId>
-      <version>7.0.7</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.data</groupId>
       <artifactId>spring-data-mongodb</artifactId>
-      <version>4.0.3</version>
     </dependency>
     <dependency>
         <groupId>org.springframework.security</groupId>
         <artifactId>spring-security-core</artifactId>
-        <!-- Use the version compatible with your Spring Boot setup -->
-        <version>7.0.5</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.hateoas</groupId>
       <artifactId>spring-hateoas</artifactId>
-      <version>2.5.1</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-test</artifactId>
-      <version>3.5.14</version>
       <scope>compile</scope>
     </dependency>
     <!-- END of Spring Framework dependencies-->
@@ -146,9 +156,8 @@
     </dependency>
 
     <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
-      <version>${hibernate.version}</version>
     </dependency>
     <dependency>
       <groupId>cz.jirutka.rsql</groupId>
@@ -156,25 +165,13 @@
       <version>${rsql-parser.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.apache.tomcat.embed</groupId>
-      <artifactId>tomcat-embed-core</artifactId>
-      <version>${apache-tomcat.version}</version>
-    </dependency>
-
-    <dependency>
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-csv</artifactId>
       <version>${apache-commons.version}</version>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
-      <artifactId>jackson-annotations</artifactId>
-      <version>2.18.3</version>
-    </dependency>
-    <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
-      <version>2.21.2</version>
     </dependency>
     <dependency>
       <groupId>org.apache.commons</groupId>
@@ -185,7 +182,7 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
-      <version>RELEASE</version>
+      <version>6.1.0</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
@@ -207,7 +204,6 @@
       <dependency>
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-test-autoconfigure</artifactId>
-          <version>3.5.14</version>
       </dependency>
       <dependency>
           <groupId>org.junit.jupiter</groupId>

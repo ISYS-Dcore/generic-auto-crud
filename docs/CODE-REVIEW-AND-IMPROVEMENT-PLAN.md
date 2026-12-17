@@ -8,6 +8,37 @@ prioritised **plan for improvements and bug fixes**.
 
 ---
 
+## Status (updated 2026-12-17)
+
+Security fixes and dependency remediation have been applied:
+
+- **Code security** (§3): path traversal, mass-assignment, RSQL soft-delete bypass,
+  error-handler information disclosure, Mongo regex injection and malformed-RSQL
+  handling are fixed.
+- **Dependency remediation** (§2): `tomcat-embed-core` removed; `spring-web` /
+  `spring-webmvc` / `spring-data-mongodb` / `spring-hateoas` / `jackson-databind`
+  bumped to patched versions; `junit-jupiter` pinned from `RELEASE` to `6.1.0`.
+- **Dependency alignment** (§4.1): the Spring stack is now managed by the
+  `spring-boot-dependencies:3.5.16` BOM (Spring Framework 6.2.19, Security 6.5.11,
+  Data 2025.0.13, HATEOAS 2.5.3, Hibernate 6.6.53), with Jackson pinned to **2.21.10**
+  via a dedicated `jackson-bom` import.
+
+**Decision — remain on Spring Boot 3.5 for backward compatibility.** This keeps
+broad consumer compatibility but leaves **3 residual CVEs** that are only fixed in
+Spring Framework 7.0.9+ (no 6.2.x patch exists):
+
+| CVE | Severity | Artifact | Area |
+|---|---|---|---|
+| CVE-2026-47884 | Critical | spring-webmvc | `XsltView` path traversal |
+| CVE-2026-47890 | Critical | spring-webmvc | SSE fragment rendering |
+| CVE-2026-59281 | Medium | spring-web | `EscapedErrors` XSS (JSP) |
+
+These are view-rendering features not used by this library and are accepted as
+documented residual risk. **A future migration to Spring Boot 4 is planned** — see
+“Future — Spring Boot 4 migration” below.
+
+---
+
 ## 1. Executive summary
 
 The library is well structured conceptually (clear `generics`, `query`, `audit`,
@@ -278,6 +309,15 @@ are enforced.
 21. Add `@Valid` to controller bodies (§4.7).
 22. Add unit/integration tests for the RSQL parsers, file storage, and the fixed bugs.
 23. Reproduce the review periodically with a CVE scan in CI.
+
+### Future — Spring Boot 4 migration (planned, not scheduled)
+24. Migrate to Spring Boot 4 / Spring Framework 7 once backward-compatibility
+    constraints allow, to clear the 3 residual CVEs. Target BOM:
+    `spring-boot-dependencies:4.0.10` (Spring Framework 7.0.11, Security 7.0.9,
+    Data 2025.1.9, HATEOAS 3.0.7). Boot 4 manages Jackson 3 and Hibernate 7 by
+    default — either migrate `com.fasterxml.jackson` imports to Jackson 3 and the
+    Hibernate 7 API, or pin `jackson-bom:2.21.10` + `hibernate-core:6.6.53` to
+    defer that code migration.
 
 ---
 
