@@ -62,14 +62,22 @@ public class GenericRsqlSpec<T> implements Specification<T> {
                                  CriteriaBuilder builder) {
         Path<String> propertyExpression = parseProperty(root);
         List<Object> args = castArguments(propertyExpression);
-        Object argument = args.get(0);
+        Object argument = args.isEmpty() ? null : args.get(0);
         query.distinct(true);
 
-        switch (Objects.requireNonNull(QuerySearchOperation.getSimpleOperator(operator))) {
+        QuerySearchOperation operation = Objects.requireNonNull(QuerySearchOperation.getSimpleOperator(operator));
+        boolean rangeOperation = operation == QuerySearchOperation.GREATER_THAN
+                || operation == QuerySearchOperation.GREATER_THAN_OR_EQUAL
+                || operation == QuerySearchOperation.LESS_THAN
+                || operation == QuerySearchOperation.LESS_THAN_OR_EQUAL;
+        if (argument == null && rangeOperation) {
+            throw new IllegalArgumentException("Missing or invalid value for property '" + property + "'");
+        }
+        switch (operation) {
             case EQUAL -> {
-                if (propertyExpression.getModel() instanceof PluralAttribute && argument.equals("empty")) {
+                if (propertyExpression.getModel() instanceof PluralAttribute && "empty".equals(argument)) {
                     return builder.isEmpty(root.get(property));
-                } else if (argument == null || argument.equals("null")) {
+                } else if (argument == null || "null".equals(argument)) {
                     return builder.isNull(propertyExpression);
                 } else if (argument instanceof String) {
                     return builder.like(builder.lower(propertyExpression),
@@ -79,9 +87,9 @@ public class GenericRsqlSpec<T> implements Specification<T> {
                 }
             }
             case NOT_EQUAL -> {
-                if (propertyExpression instanceof PluralAttributePath && argument.equals("empty")) {
+                if (propertyExpression instanceof PluralAttributePath && "empty".equals(argument)) {
                     return builder.isNotEmpty(root.get(property));
-                } else if (argument == null || argument.equals("null")) {
+                } else if (argument == null || "null".equals(argument)) {
                     return builder.isNotNull(propertyExpression);
                 } else if (argument instanceof String) {
                     return builder.notLike(builder.lower(propertyExpression),
@@ -184,14 +192,20 @@ public class GenericRsqlSpec<T> implements Specification<T> {
 
     private List<Object> castArguments(Path<?> propertyExpression) {
         Class<?> type = propertyExpression.getJavaType();
-        return arguments.stream().map(arg -> {
+        return arguments.stream()
+                .map(arg -> castArgument(arg, type))
+                .collect(Collectors.toList());
+    }
+
+    private Object castArgument(String arg, Class<?> type) {
+        try {
             if (type.equals(Integer.class)) {
                 return Integer.valueOf(arg);
             } else if (type.equals(Long.class)) {
                 return Long.valueOf(arg);
             } else if (type.equals(Instant.class)) {
                 return DateUtils.strToInstant(arg);
-            }  else if (type.equals(Date.class)) {
+            } else if (type.equals(Date.class)) {
                 return DateUtils.strToDate(arg);
             } else if (type.equals(Byte.class)) {
                 return Byte.valueOf(arg);
@@ -201,14 +215,16 @@ public class GenericRsqlSpec<T> implements Specification<T> {
                 return Double.valueOf(arg);
             } else if (type.equals(Short.class)) {
                 return Short.valueOf(arg);
-            }else if (type.equals(UUID.class)) {
+            } else if (type.equals(UUID.class)) {
                 return UUID.fromString(arg);
             } else if (type.equals(Object.class)) {
                 return getClassTypeFromValue(arg);
-            }else {
-                return arg;
             }
-        }).collect(Collectors.toList());
+            return arg;
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid value '" + arg + "' for property '" + property + "' (expected " + type.getSimpleName() + ")", e);
+        }
     }
 
     private Object getClassTypeFromValue(String arg){

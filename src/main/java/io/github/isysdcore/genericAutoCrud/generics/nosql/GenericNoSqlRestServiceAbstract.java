@@ -100,9 +100,7 @@ implements GenericRestService<ENTITY, String> {
      * @return Pageable object of type ENTITY
      */
     public Page<ENTITY> findAll(String query, int page, int size, int sort) {
-        String defaultQuery = "deleted==false;(" + query + ")";
-        Node rootNode = new RSQLParser().parse(defaultQuery);
-        Criteria criteria = rootNode.accept(new MongoRsqlVisitor<>(entityClass, mongoPropertyResolver));
+        Criteria criteria = buildCriteria(query);
         Pageable pageable = DefaultSearchParameters.preparePages(page, size, sort);
         Query finalQuery = new Query(criteria)
                 .skip(pageable.getOffset())
@@ -117,10 +115,7 @@ implements GenericRestService<ENTITY, String> {
      * @return The amount of entities of type ENTITY that match de condition
      */
     public long count(String condToCount) {
-        condToCount = "deleted==FALSE;(" + condToCount + ")";
-        Node rootNode = new RSQLParser().parse(condToCount);
-        Criteria criteria = rootNode.accept(new MongoRsqlVisitor<>(entityClass, mongoPropertyResolver));
-        return mongoTemplate.count(new Query(criteria),entityClass);
+        return mongoTemplate.count(new Query(buildCriteria(condToCount)),entityClass);
     }
     /**
      *
@@ -230,6 +225,13 @@ implements GenericRestService<ENTITY, String> {
                     return repository.save(oldEntity);
                 }) //
                 .orElseThrow(() -> new ResourceNotFoundException(id.toString()));
+    }
+
+    private Criteria buildCriteria(String query) {
+        String safeQuery = (query == null || query.isBlank()) ? "id==*" : query;
+        Node userNode = new RSQLParser().parse(safeQuery);
+        Criteria userCriteria = userNode.accept(new MongoRsqlVisitor<>(entityClass, mongoPropertyResolver));
+        return new Criteria().andOperator(userCriteria, Criteria.where("deleted").is(false));
     }
 
 }

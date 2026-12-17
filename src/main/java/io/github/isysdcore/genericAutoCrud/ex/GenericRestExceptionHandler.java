@@ -79,7 +79,7 @@ public abstract class GenericRestExceptionHandler extends ResponseEntityExceptio
         log.info(ex.getClass().getName());
         log.error("error", ex);
         //
-        final ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, ex.getLocalizedMessage(), "error occurred", findCauseUsingPlainJava(ex.getCause()).toString());
+        final ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, "Malformed request body", "The request body could not be read or parsed");
         return new ResponseEntity<Object>(apiError, new HttpHeaders(), apiError.getStatus());
     }
 
@@ -131,7 +131,14 @@ public abstract class GenericRestExceptionHandler extends ResponseEntityExceptio
             errors.add(violation.getRootBeanClass().getName() + " " + violation.getPropertyPath() + ": " + violation.getMessage());
         }
 
-        final ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, ex.getLocalizedMessage(), errors, ex.toString());
+        final ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, ex.getLocalizedMessage(), errors);
+        return ResponseEntity.status(apiError.getStatus()).body(apiError);
+    }
+
+    @ExceptionHandler({cz.jirutka.rsql.parser.RSQLParserException.class, IllegalArgumentException.class})
+    public ResponseEntity<Object> handleInvalidQueryOrArgument(final Exception ex, final WebRequest request) {
+        log.info("Invalid request: {}", ex.getClass().getSimpleName());
+        final ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, "Invalid request", ex.getMessage());
         return ResponseEntity.status(apiError.getStatus()).body(apiError);
     }
 
@@ -187,8 +194,9 @@ public abstract class GenericRestExceptionHandler extends ResponseEntityExceptio
     // 409
     @ExceptionHandler({InvalidDataAccessApiUsageException.class, DataAccessException.class})
     protected ResponseEntity<Object> handleConflict(final RuntimeException ex, final WebRequest request) {
-        final String error = ex.getLocalizedMessage();
-        final ApiError apiError = new ApiError(HttpStatus.CONFLICT, ex.getLocalizedMessage(), error, findCauseUsingPlainJava(ex.getCause()).toString());
+        log.error("Data access conflict", ex);
+        final String error = "A data access conflict occurred";
+        final ApiError apiError = new ApiError(HttpStatus.CONFLICT, "Data conflict", error);
         return ResponseEntity.status(apiError.getStatus()).body(apiError);
     }
 
@@ -211,7 +219,7 @@ public abstract class GenericRestExceptionHandler extends ResponseEntityExceptio
         log.info(ex.getClass().getName());
         log.error("error", ex);
         //
-        final ApiError apiError = new ApiError(HttpStatus.INTERNAL_SERVER_ERROR, ex.getLocalizedMessage(), "error occurred", findCauseUsingPlainJava(ex.getCause()).toString());
+        final ApiError apiError = new ApiError(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", "An unexpected error occurred");
         return ResponseEntity.status(apiError.getStatus()).body(apiError);
     }
 

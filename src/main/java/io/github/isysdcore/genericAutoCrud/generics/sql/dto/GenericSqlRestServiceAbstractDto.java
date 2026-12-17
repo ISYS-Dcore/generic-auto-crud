@@ -98,10 +98,7 @@ public abstract class GenericSqlRestServiceAbstractDto<
      * @return Pageable object of type ENTITY
      */
     public Page<DTO> findAll(int page, int size, int sort) {
-        String defaultQuery = "deleted==false";
-        Node rootNode = new RSQLParser().parse(defaultQuery);
-        Specification<ENTITY> spec = rootNode.accept(new CustomRsqlVisitor<>());
-        return repository.findAll(spec, DefaultSearchParameters.preparePages(page, size, sort)).map(mapper::toDto);
+        return repository.findAll(softDeleteSpec(), DefaultSearchParameters.preparePages(page, size, sort)).map(mapper::toDto);
     }
     /**
      *
@@ -112,10 +109,7 @@ public abstract class GenericSqlRestServiceAbstractDto<
      * @return Pageable object of type ENTITY
      */
     public Page<DTO> findAll(String query, int page, int size, int sort) {
-        String defaultQuery = "deleted==false;(" + query + ")";
-        Node rootNode = new RSQLParser().parse(defaultQuery);
-        Specification<ENTITY> spec = rootNode.accept(new CustomRsqlVisitor<>());
-        return repository.findAll(spec, DefaultSearchParameters.preparePages(page, size, sort)).map(mapper::toDto);
+        return repository.findAll(buildSpec(query), DefaultSearchParameters.preparePages(page, size, sort)).map(mapper::toDto);
     }
     /**
      *
@@ -123,10 +117,7 @@ public abstract class GenericSqlRestServiceAbstractDto<
      * @return The amount of entities of type ENTITY that match de condition
      */
     public long count(String condToCount) {
-        condToCount = "deleted==FALSE;(" + condToCount + ")";
-        Node rootNode = new RSQLParser().parse(condToCount);
-        Specification<ENTITY> spec = rootNode.accept(new CustomRsqlVisitor<>());
-        return repository.count(spec);
+        return repository.count(buildSpec(condToCount));
     }
     /**
      *
@@ -253,6 +244,17 @@ public abstract class GenericSqlRestServiceAbstractDto<
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Entity with id " + id + " not found to update, ABORT")
                 );
+    }
+
+    private Specification<ENTITY> buildSpec(String query) {
+        String safeQuery = (query == null || query.isBlank()) ? "id==*" : query;
+        Node userNode = new RSQLParser().parse(safeQuery);
+        Specification<ENTITY> userSpec = userNode.accept(new CustomRsqlVisitor<>());
+        return Specification.where(userSpec).and(softDeleteSpec());
+    }
+
+    private Specification<ENTITY> softDeleteSpec() {
+        return (root, cq, cb) -> cb.equal(root.get("deleted"), false);
     }
 
 }

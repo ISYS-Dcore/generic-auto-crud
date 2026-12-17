@@ -47,7 +47,7 @@ import java.util.UUID;
  */
 @Getter
 @Setter
-@JsonIgnoreProperties(value = {"deleted", "deletedAt", "updatedAt", "createdAt", "updatedBy", "deletedBy"}, allowSetters = true)
+@JsonIgnoreProperties(value = {"deleted", "deletedAt", "updatedAt", "createdAt", "updatedBy", "deletedBy"})
 public abstract class GenericNoSqlEntity implements Serializable, GenericBaseEntity<String> {
     @Serial
     private static final long serialVersionUID = 1L;

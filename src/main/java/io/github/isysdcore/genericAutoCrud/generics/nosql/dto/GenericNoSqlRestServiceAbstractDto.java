@@ -113,9 +113,7 @@ public abstract class GenericNoSqlRestServiceAbstractDto<
      * @return Pageable object of type ENTITY
      */
     public Page<DTO> findAll(String query, int page, int size, int sort) {
-        String defaultQuery = "deleted==false;(" + query + ")";
-        Node rootNode = new RSQLParser().parse(defaultQuery);
-        Criteria criteria = rootNode.accept(new MongoRsqlVisitor<>(entityClass, mongoPropertyResolver));
+        Criteria criteria = buildCriteria(query);
         Pageable pageable = DefaultSearchParameters.preparePages(page, size, sort);
         Query finalQuery = new Query(criteria)
                 .skip(pageable.getOffset())
@@ -130,10 +128,7 @@ public abstract class GenericNoSqlRestServiceAbstractDto<
      * @return The amount of entities of type ENTITY that match de condition
      */
     public long count(String condToCount) {
-        condToCount = "deleted==FALSE;(" + condToCount + ")";
-        Node rootNode = new RSQLParser().parse(condToCount);
-        Criteria criteria = rootNode.accept(new MongoRsqlVisitor<>(entityClass, mongoPropertyResolver));
-        return mongoTemplate.count(new Query(criteria),entityClass);
+        return mongoTemplate.count(new Query(buildCriteria(condToCount)),entityClass);
     }
     /**
      *
@@ -250,8 +245,8 @@ public abstract class GenericNoSqlRestServiceAbstractDto<
                 .map(oldEntity -> {
                     try {
                         oldEntity.setDeletedAt(Instant.now());
+                        oldEntity.setDeleted(Boolean.TRUE);
                         oldEntity.setDeletedBy(deletedBy);
-                        
                     } catch (Exception ex) {
                         Logger.getLogger(GenericNoSqlRestServiceAbstractDto.class.getName()).log(Level.SEVERE, null, ex);
                     }
@@ -260,6 +255,13 @@ public abstract class GenericNoSqlRestServiceAbstractDto<
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Entity with id " + id + " not found to update, ABORT")
                 );
+    }
+
+    private Criteria buildCriteria(String query) {
+        String safeQuery = (query == null || query.isBlank()) ? "id==*" : query;
+        Node userNode = new RSQLParser().parse(safeQuery);
+        Criteria userCriteria = userNode.accept(new MongoRsqlVisitor<>(entityClass, mongoPropertyResolver));
+        return new Criteria().andOperator(userCriteria, Criteria.where("deleted").is(false));
     }
 
 }

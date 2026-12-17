@@ -6,6 +6,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -66,8 +67,7 @@ public class MongoRsqlSpec<T> {
                     return criteria.is(null);
                 }
                 if (arg instanceof String str && str.contains("*")) {
-                    String regex = str.replace("*", ".*");
-                    return criteria.regex("^" + regex + "$", "i");
+                    return criteria.regex(wildcardToRegex(str), "i");
                 }
                 return criteria.is(arg);
             }
@@ -76,8 +76,7 @@ public class MongoRsqlSpec<T> {
                     return criteria.ne(null);
                 }
                 if (arg instanceof String str && str.contains("*")) {
-                    String regex = str.replace("*", ".*");
-                    return new Criteria().not().regex("^" + regex + "$", "i");
+                    return new Criteria().not().regex(wildcardToRegex(str), "i");
                 }
                 return criteria.ne(arg);
             }
@@ -104,6 +103,24 @@ public class MongoRsqlSpec<T> {
             }
         }
     }
+    /**
+     * Converts a wildcard pattern into an anchored regular expression, escaping all
+     * regex metacharacters in the literal portions so that only '*' acts as a
+     * wildcard (matching any sequence of characters).
+     */
+    private String wildcardToRegex(String wildcard) {
+        String[] parts = wildcard.split("\\*", -1);
+        StringBuilder sb = new StringBuilder("^");
+        for (int i = 0; i < parts.length; i++) {
+            sb.append(Pattern.quote(parts[i]));
+            if (i < parts.length - 1) {
+                sb.append(".*");
+            }
+        }
+        sb.append("$");
+        return sb.toString();
+    }
+
     /**
      * Converts the arguments to the appropriate types based on the property type.
      *
