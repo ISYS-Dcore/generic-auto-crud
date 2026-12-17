@@ -12,3 +12,5 @@ buildNumber.properties
 .idea/
 *.iml
 .vscode/
+docs/CODE-REVIEW-AND-IMPROVEMENT-PLAN.md
+docs/CODEBASE-IMPROVEMENT-AND-MODULARIZATION-PLAN.md
