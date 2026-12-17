@@ -14,8 +14,6 @@ import org.springframework.hateoas.server.RepresentationModelAssembler;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -58,8 +56,7 @@ public class GenericModelAssemblerDto<DTO> implements RepresentationModelAssembl
 
 
         } catch (NoSuchMethodException | SecurityException | IllegalArgumentException | IllegalAccessException | InvocationTargetException ex) {
-            Logger.getLogger(GenericModelAssemblerDto.class.getName()).log(Level.SEVERE, null, ex);
-            return null;
+            throw new IllegalStateException("Unable to build HATEOAS model for " + internalEntity.getClass().getSimpleName(), ex);
         }
 
     }

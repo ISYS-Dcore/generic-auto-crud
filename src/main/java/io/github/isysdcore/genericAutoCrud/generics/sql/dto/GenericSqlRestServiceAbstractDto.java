@@ -14,7 +14,6 @@ import io.github.isysdcore.genericAutoCrud.generics.sql.GenericSqlRepository;
 import io.github.isysdcore.genericAutoCrud.query.sql.CustomRsqlVisitor;
 import io.github.isysdcore.genericAutoCrud.utils.DefaultSearchParameters;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -50,11 +49,11 @@ public abstract class GenericSqlRestServiceAbstractDto<
         MAPPER extends GenericDTOMapper<DTO, ENTITY>,
         ID extends Serializable> implements GenericRestServiceDto<DTO, ID> {
 
-    @Autowired
-    public REPOSITORY repository;
-    protected MAPPER mapper;
+    protected final REPOSITORY repository;
+    protected final MAPPER mapper;
 
-    public GenericSqlRestServiceAbstractDto(MAPPER mapper) {
+    protected GenericSqlRestServiceAbstractDto(REPOSITORY repository, MAPPER mapper) {
+        this.repository = repository;
         this.mapper = mapper;
     }
     /**
@@ -63,16 +62,9 @@ public abstract class GenericSqlRestServiceAbstractDto<
      * @return A database saved entity of type ENTITY
      */
     public DTO save(DTO newEntity) {
-        try{
-            ENTITY entity = mapper.toEntity(newEntity);
-            entity.setCreatedAt(Instant.now());
-            ENTITY savedEntity = repository.save(entity);
-            return mapper.toDto(savedEntity);
-        } catch (Exception ex) {
-            Logger.getLogger(GenericSqlRestServiceAbstractDto.class.getName()).log(Level.SEVERE, null, ex);
-            ex.printStackTrace();
-        }
-        return null;
+        ENTITY entity = mapper.toEntity(newEntity);
+        entity.setCreatedAt(Instant.now());
+        return mapper.toDto(repository.save(entity));
     }
 
     /**

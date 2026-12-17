@@ -17,6 +17,7 @@ import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.io.Serializable;
 
 /**
@@ -43,7 +44,7 @@ public abstract class GenericRestControllerAbstract<
         implements GenericRestController<ENTITY, ID> {
 
     @Getter
-    private final String RESOIRCE_NAME = "";
+    private final String RESOURCE_NAME = "";
     @Getter
     private final GenericModelAssembler<ENTITY> assembler;
     @Getter
@@ -62,12 +63,12 @@ public abstract class GenericRestControllerAbstract<
     }
 
     @Override
-    @GetMapping(value = RESOIRCE_NAME, params = {Constants.PAGE, Constants.SIZE, Constants.SORT})
+    @GetMapping(value = RESOURCE_NAME, params = {Constants.PAGE, Constants.SIZE, Constants.SORT})
     public Page<ENTITY> findAll(@RequestParam(value = Constants.PAGE) int page,
                            @RequestParam(value = Constants.SIZE) int size,
                            @RequestParam(value = Constants.SORT) int sort) {
         try {
-            assembler.setParameters(new DefaultSearchParameters(page, size, sort, "isDeleted==false"));
+            assembler.setParameters(new DefaultSearchParameters(page, size, sort, "deleted==false"));
             return serviceImpl.findAll(page, size, sort);
         }catch (Exception e){
             throw e;
@@ -75,7 +76,7 @@ public abstract class GenericRestControllerAbstract<
     }
 
     @Override
-    @GetMapping(value = RESOIRCE_NAME + Constants.RESOURCE_SEARCH,
+    @GetMapping(value = RESOURCE_NAME + Constants.RESOURCE_SEARCH,
             params = {Constants.PAGE, Constants.SIZE, Constants.SORT,
                     Constants.QUERY})
     public Page<ENTITY> findByQuery(
@@ -92,12 +93,12 @@ public abstract class GenericRestControllerAbstract<
     }
 
     @Override
-    @GetMapping(RESOIRCE_NAME + Constants.RESOURCE_BY_ID)
+    @GetMapping(RESOURCE_NAME + Constants.RESOURCE_BY_ID)
     public ResponseEntity<EntityModel<ENTITY>> findById(@PathVariable(name = "id") ID id) {
         try{
             ENTITY entity = serviceImpl.findById(id);
             if (entity == null) {
-                throw new ResourceNotFoundException("Resource of type " + object.getClass().getSimpleName() + " with id " + id + " not found");
+                throw new ResourceNotFoundException("Resource of type " + resourceType() + " with id " + id + " not found");
             }
             return ResponseEntity.ok(assembler.toModel(entity));
         }catch (Exception e){
@@ -106,8 +107,8 @@ public abstract class GenericRestControllerAbstract<
     }
 
     @Override
-    @PostMapping(RESOIRCE_NAME)
-    public ResponseEntity<?> create(@RequestBody ENTITY newEntity) {
+    @PostMapping(RESOURCE_NAME)
+    public ResponseEntity<?> create(@RequestBody @Valid ENTITY newEntity) {
         try{
             ENTITY saved = serviceImpl.save(newEntity);
             EntityModel<ENTITY> entityModel = assembler.toModel(saved);
@@ -120,13 +121,13 @@ public abstract class GenericRestControllerAbstract<
     }
 
     @Override
-    @PutMapping(RESOIRCE_NAME + Constants.RESOURCE_BY_ID)
-    public ResponseEntity<?> update(@PathVariable(name = "id") ID id, @RequestBody ENTITY newEntity) {
+    @PutMapping(RESOURCE_NAME + Constants.RESOURCE_BY_ID)
+    public ResponseEntity<?> update(@PathVariable(name = "id") ID id, @RequestBody @Valid ENTITY newEntity) {
 
         try{
             ENTITY entity = serviceImpl.update(id, newEntity);
             if (entity == null) {
-                throw new ResourceNotFoundException("Resource of type " + object.getClass().getSimpleName() + " with id " + id + " not found");
+                throw new ResourceNotFoundException("Resource of type " + resourceType() + " with id " + id + " not found");
             }
             EntityModel<ENTITY> entityModel = assembler.toModel(entity);
             return ResponseEntity //
@@ -138,7 +139,7 @@ public abstract class GenericRestControllerAbstract<
     }
 
     @Override
-    @DeleteMapping(RESOIRCE_NAME + Constants.RESOURCE_BY_ID)
+    @DeleteMapping(RESOURCE_NAME + Constants.RESOURCE_BY_ID)
     public ResponseEntity<?> delete(@PathVariable(name = "id") ID id) {
         try{
             EntityModel<ENTITY> entityModel = assembler.toModel(serviceImpl.delete(id));
@@ -149,6 +150,10 @@ public abstract class GenericRestControllerAbstract<
             throw e;
         }
 
+    }
+
+    private String resourceType() {
+        return object != null ? object.getClass().getSimpleName() : "resource";
     }
 
 }

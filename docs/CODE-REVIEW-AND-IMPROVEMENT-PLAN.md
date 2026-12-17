@@ -37,6 +37,19 @@ These are view-rendering features not used by this library and are accepted as
 documented residual risk. **A future migration to Spring Boot 4 is planned** — see
 “Future — Spring Boot 4 migration” below.
 
+**Code cleanups (completed 2026-12-17):**
+- Constructor injection replaces field injection in the four generic service
+  classes and `AuditService` (§4.2); `save()` no longer swallows exceptions or
+  returns null (§4.3).
+- MongoDB `String` ids are generated via `prepareForSave()` on save (§4.4).
+- `GenericRestControllerAbstract` no longer NPEs via `object.getClass()`; typo
+  `RESOIRCE_NAME` → `RESOURCE_NAME`; `isDeleted` → `deleted` (§4.4).
+- `@Valid` added to create/update bodies (§4.7); pagination clamped in
+  `DefaultSearchParameters` (§4.4); HATEOAS assemblers now fail loudly (§4.4).
+- Test scaffolding moved from `src/main` to `src/test` and published as a
+  `-tests` classifier via `maven-jar-plugin` `test-jar`; test-only dependencies
+  moved to `test` scope (§4.5, §4.6).
+
 ---
 
 ## 1. Executive summary

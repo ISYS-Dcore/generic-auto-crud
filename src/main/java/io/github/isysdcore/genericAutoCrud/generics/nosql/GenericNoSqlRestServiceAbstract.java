@@ -14,7 +14,6 @@ import io.github.isysdcore.genericAutoCrud.query.mongo.MongoRsqlVisitor;
 import io.github.isysdcore.genericAutoCrud.utils.DefaultSearchParameters;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -46,13 +45,10 @@ import java.util.logging.Logger;
 public abstract class GenericNoSqlRestServiceAbstract<ENTITY extends GenericNoSqlEntity, REPOSITORY extends GenericNoSqlRepository<ENTITY>>
 implements GenericRestService<ENTITY, String> {
 
-    @Autowired
-    public REPOSITORY repository;
-    @Autowired
-    private MongoTemplate mongoTemplate;
+    protected final REPOSITORY repository;
+    private final MongoTemplate mongoTemplate;
     private final Class<ENTITY> entityClass;
-    @Autowired
-    private MongoPropertyResolver mongoPropertyResolver;
+    private final MongoPropertyResolver mongoPropertyResolver;
 
     /**
      *
@@ -60,14 +56,8 @@ implements GenericRestService<ENTITY, String> {
      * @return A database saved entity of type ENTITY
      */
     public ENTITY save(ENTITY newEntity) {
-       try{
-           newEntity.setCreatedAt(Instant.now());
-           return repository.save(newEntity);
-        } catch (Exception ex) {
-            Logger.getLogger(GenericNoSqlRestServiceAbstract.class.getName()).log(Level.SEVERE, null, ex);
-            ex.printStackTrace();
-        }
-        return null;
+        newEntity.prepareForSave();
+        return repository.save(newEntity);
     }
 
     /**

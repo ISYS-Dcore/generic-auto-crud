@@ -2,7 +2,6 @@ package io.github.isysdcore.genericAutoCrud.audit;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -55,8 +54,7 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class AuditService {
 
-    @Autowired
-    private AuditRepository repo;
+    private final AuditRepository repo;
 
     @Async
     public void log(String actor, String action, String entity, String entityId, String details) {

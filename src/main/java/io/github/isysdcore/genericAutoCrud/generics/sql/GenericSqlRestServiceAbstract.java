@@ -12,7 +12,6 @@ import io.github.isysdcore.genericAutoCrud.generics.GenericRestService;
 import io.github.isysdcore.genericAutoCrud.query.sql.CustomRsqlVisitor;
 import io.github.isysdcore.genericAutoCrud.utils.DefaultSearchParameters;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -47,22 +46,20 @@ public abstract class GenericSqlRestServiceAbstract<
         REPOSITORY extends GenericSqlRepository<ENTITY,ID>,
         ID extends Serializable> implements GenericRestService<ENTITY, ID> {
 
-    @Autowired
-    public REPOSITORY repository;
+    protected final REPOSITORY repository;
+
+    protected GenericSqlRestServiceAbstract(REPOSITORY repository) {
+        this.repository = repository;
+    }
+
     /**
      *
      * @param newEntity The new entity registry of type ENTITY to store in database
      * @return A database saved entity of type ENTITY
      */
     public ENTITY save(ENTITY newEntity) {
-       try{
-           newEntity.setCreatedAt(Instant.now());
-           return repository.save(newEntity);
-        } catch (Exception ex) {
-            Logger.getLogger(GenericSqlRestServiceAbstract.class.getName()).log(Level.SEVERE, null, ex);
-            ex.printStackTrace();
-        }
-        return null;
+        newEntity.setCreatedAt(Instant.now());
+        return repository.save(newEntity);
     }
 
     /**

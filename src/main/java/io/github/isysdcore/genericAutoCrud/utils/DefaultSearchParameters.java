@@ -32,10 +32,14 @@ public class DefaultSearchParameters {
      * @param actualSort
      * @return
      */
-    public static Pageable preparePages(int actualPage, int actualSize, int actualSort) {
+    private static final int MAX_PAGE_SIZE = 1000;
 
-        return actualSort > 0 ? PageRequest.of(actualPage, actualSize, Sort.by("createdAt").ascending())
-                : PageRequest.of(actualPage, actualSize, Sort.by("createdAt").descending());
+    public static Pageable preparePages(int actualPage, int actualSize, int actualSort) {
+        int page = Math.max(actualPage, 0);
+        int size = Math.min(Math.max(actualSize, 1), MAX_PAGE_SIZE);
+
+        return actualSort > 0 ? PageRequest.of(page, size, Sort.by("createdAt").ascending())
+                : PageRequest.of(page, size, Sort.by("createdAt").descending());
     }
 
 }

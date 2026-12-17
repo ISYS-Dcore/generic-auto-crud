@@ -16,7 +16,6 @@ import io.github.isysdcore.genericAutoCrud.query.mongo.MongoRsqlVisitor;
 import io.github.isysdcore.genericAutoCrud.utils.DefaultSearchParameters;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -49,18 +48,22 @@ public abstract class GenericNoSqlRestServiceAbstractDto<
         REPOSITORY extends GenericNoSqlRepository<ENTITY>,
         MAPPER extends GenericDTOMapper<DTO, ENTITY>> implements GenericRestServiceDto<DTO, String> {
 
-    @Autowired
-    public REPOSITORY repository;
+    protected final REPOSITORY repository;
     protected final MAPPER mapper;
-    @Autowired
-    private MongoTemplate mongoTemplate;
+    private final MongoTemplate mongoTemplate;
     private final Class<ENTITY> entityClass;
-    @Autowired
-    private MongoPropertyResolver mongoPropertyResolver;
+    private final MongoPropertyResolver mongoPropertyResolver;
 
-    public GenericNoSqlRestServiceAbstractDto(MAPPER mapper,  Class<ENTITY> entityClass) {
-        this.entityClass = entityClass;
+    protected GenericNoSqlRestServiceAbstractDto(REPOSITORY repository,
+                                                 MAPPER mapper,
+                                                 MongoTemplate mongoTemplate,
+                                                 Class<ENTITY> entityClass,
+                                                 MongoPropertyResolver mongoPropertyResolver) {
+        this.repository = repository;
         this.mapper = mapper;
+        this.mongoTemplate = mongoTemplate;
+        this.entityClass = entityClass;
+        this.mongoPropertyResolver = mongoPropertyResolver;
     }
     /**
      *
@@ -68,16 +71,9 @@ public abstract class GenericNoSqlRestServiceAbstractDto<
      * @return A database saved entity of type ENTITY
      */
     public DTO save(DTO newEntity) {
-       try{
-           ENTITY entity = mapper.toEntity(newEntity);
-           entity.setCreatedAt(Instant.now());
-           ENTITY savedEntity = repository.save(entity);
-           return mapper.toDto(savedEntity);
-        } catch (Exception ex) {
-            Logger.getLogger(GenericNoSqlRestServiceAbstractDto.class.getName()).log(Level.SEVERE, null, ex);
-            ex.printStackTrace();
-        }
-        return null;
+        ENTITY entity = mapper.toEntity(newEntity);
+        entity.prepareForSave();
+        return mapper.toDto(repository.save(entity));
     }
 
     /**

@@ -20,6 +20,7 @@ import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.io.Serializable;
 
 /**
@@ -73,7 +74,7 @@ public abstract class GenericRestControllerAbstractDto<
                            @RequestParam(value = Constants.SIZE) int size,
                            @RequestParam(value = Constants.SORT) int sort) {
         try {
-            assembler.setParameters(new DefaultSearchParameters(page, size, sort, "isDeleted==false"));
+            assembler.setParameters(new DefaultSearchParameters(page, size, sort, "deleted==false"));
             return serviceImpl.findAll(page, size, sort);
         }catch (Exception e){
             throw e;
@@ -110,7 +111,7 @@ public abstract class GenericRestControllerAbstractDto<
 
     @Override
     @PostMapping(RESOURCE_NAME)
-    public ResponseEntity<?> create(@RequestBody DTO newEntity) {
+    public ResponseEntity<?> create(@RequestBody @Valid DTO newEntity) {
         try{
             DTO saved = serviceImpl.save(newEntity);
             EntityModel<DTO> entityModel = assembler.toModel(saved);
@@ -124,7 +125,7 @@ public abstract class GenericRestControllerAbstractDto<
 
     @Override
     @PutMapping(RESOURCE_NAME + Constants.RESOURCE_BY_ID)
-    public ResponseEntity<?> update(@PathVariable(name = "id") ID id, @RequestBody DTO newEntity) {
+    public ResponseEntity<?> update(@PathVariable(name = "id") ID id, @RequestBody @Valid DTO newEntity) {
 
         try{
             EntityModel<DTO> entityModel = assembler.toModel(serviceImpl.update(id, newEntity));
