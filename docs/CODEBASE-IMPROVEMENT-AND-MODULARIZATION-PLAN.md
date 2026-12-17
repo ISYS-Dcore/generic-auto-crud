@@ -26,6 +26,13 @@ finishes the remaining industry-standard cleanups.
 
 ## 2. Target architecture: small contextual modules
 
+> **Status (2026-12-17): the module skeleton is implemented.** The single JAR is
+> now split into `generic-auto-crud-parent`, `-bom`, `-core`, `-sql` and
+> `-nosql` with the package mapping below; all modules build and the 14 tests
+> pass. Package names are unchanged (no public API break yet). The remaining
+> steps are the follow-up package renames (if desired) and the
+> backward-compatible `generic-auto-crud` aggregator artifact.
+
 Move from one JAR to a **multi-module Maven build** with a BOM for consumers.
 
 ```

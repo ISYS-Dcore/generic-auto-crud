@@ -1,0 +1,49 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.isys-dcore</groupId>
+    <artifactId>generic-auto-crud-parent</artifactId>
+    <version>0.9.0</version>
+    <relativePath>..</relativePath>
+  </parent>
+
+  <artifactId>generic-auto-crud-sql</artifactId>
+  <name>generic-auto-crud-sql</name>
+  <description>
+    SQL / JPA support for generic-auto-crud: generic JPA entities, repositories,
+    services, caching and RSQL-to-JPA-specification query support.
+  </description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.isys-dcore</groupId>
+      <artifactId>generic-auto-crud-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.data</groupId>
+      <artifactId>spring-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.annotation</groupId>
+      <artifactId>jakarta.annotation-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>cz.jirutka.rsql</groupId>
+      <artifactId>rsql-parser</artifactId>
+      <version>${rsql-parser.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <version>${lombok.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+</project>

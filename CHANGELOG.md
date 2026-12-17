@@ -13,6 +13,15 @@ All notable changes to this project will be documented in this file.
 - Switched the `AutoConfigureMockMvc` test dependency to the new
   `spring-boot-webmvc-test` module introduced in Spring Boot 4.
 
+## [0.9.0] - 2026-12-17
+### Changed
+- Split the single JAR into a multi-module build: `generic-auto-crud-parent`,
+  `generic-auto-crud-bom`, `generic-auto-crud-core` (DB-agnostic foundation),
+  `generic-auto-crud-sql` (JPA) and `generic-auto-crud-nosql` (MongoDB).
+- Removed the JPA API dependency from the NoSQL module (replaced
+  `EntityNotFoundException` with `ResourceNotFoundException` and dropped the
+  ineffective `@Transactional` on MongoDB services).
+
 ## [2025-10-27]
 ### Added
 - Generic test support integration
