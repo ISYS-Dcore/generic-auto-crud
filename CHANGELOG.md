@@ -1,6 +1,18 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+
+## [0.8.0] - 2026-12-17
+### Changed
+- Migrated to **Spring Boot 4.2.0** / Spring Framework 7.1.0 to resolve the
+  residual CVEs (CVE-2026-47884, CVE-2026-47890, CVE-2026-59281).
+- Aligned Jakarta EE 11 APIs (Persistence 3.2, Validation 3.1) and removed the
+  obsolete `jakarta.jakartaee-api` umbrella dependency.
+- Replaced Hibernate `@CreationTimestamp`/`@UpdateTimestamp` with JPA-standard
+  `@PrePersist`/`@PreUpdate` lifecycle callbacks for Hibernate 7 compatibility.
+- Switched the `AutoConfigureMockMvc` test dependency to the new
+  `spring-boot-webmvc-test` module introduced in Spring Boot 4.
+
 ## [2025-10-27]
 ### Added
 - Generic test support integration

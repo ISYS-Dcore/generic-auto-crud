@@ -10,8 +10,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -62,10 +60,9 @@ public abstract class GenericSqlEntity<ID extends Serializable> implements Seria
     @Column(name = "resource_ref", nullable = false, unique = true, updatable = false)
     private String resourceRef = UUID.randomUUID().toString();
     @NotNull
-    @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
-    @UpdateTimestamp
+    @Column(nullable = false)
     private Instant updatedAt;
     private Instant deletedAt;
     private Boolean deleted = false;

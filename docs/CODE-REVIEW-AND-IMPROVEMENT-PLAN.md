@@ -23,19 +23,19 @@ Security fixes and dependency remediation have been applied:
   Data 2025.0.13, HATEOAS 2.5.3, Hibernate 6.6.53), with Jackson pinned to **2.21.10**
   via a dedicated `jackson-bom` import.
 
-**Decision — remain on Spring Boot 3.5 for backward compatibility.** This keeps
-broad consumer compatibility but leaves **3 residual CVEs** that are only fixed in
-Spring Framework 7.0.9+ (no 6.2.x patch exists):
+**Decision (updated 2026-12-17) — migrated to Spring Boot 4.2.0 (Spring Framework
+7.1.0).** This clears the **3 residual CVEs** that only have fixes in Spring
+Framework 7.0.9+ (no 6.2.x patch exists):
 
-| CVE | Severity | Artifact | Area |
-|---|---|---|---|
-| CVE-2026-47884 | Critical | spring-webmvc | `XsltView` path traversal |
-| CVE-2026-47890 | Critical | spring-webmvc | SSE fragment rendering |
-| CVE-2026-59281 | Medium | spring-web | `EscapedErrors` XSS (JSP) |
+| CVE | Severity | Artifact | Area | Status |
+|---|---|---|---|---|
+| CVE-2026-47884 | Critical | spring-webmvc | `XsltView` path traversal | Fixed (Framework 7.1.0) |
+| CVE-2026-47890 | Critical | spring-webmvc | SSE fragment rendering | Fixed (Framework 7.1.0) |
+| CVE-2026-59281 | Medium | spring-web | `EscapedErrors` XSS (JSP) | Fixed (Framework 7.1.0) |
 
-These are view-rendering features not used by this library and are accepted as
-documented residual risk. **A future migration to Spring Boot 4 is planned** — see
-“Future — Spring Boot 4 migration” below.
+The project is now at **version 0.8.0**. See
+`docs/CODEBASE-IMPROVEMENT-AND-MODULARIZATION-PLAN.md` for the follow-up plan
+(module split into `core` / `sql` / `nosql` and remaining best-practice cleanups).
 
 **Code cleanups (completed 2026-12-17):**
 - Constructor injection replaces field injection in the four generic service

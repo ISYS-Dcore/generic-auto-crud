@@ -6,10 +6,8 @@ package io.github.isysdcore.genericAutoCrud.generics.nosql;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.github.isysdcore.genericAutoCrud.generics.GenericBaseEntity;
-import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;

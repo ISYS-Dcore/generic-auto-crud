@@ -25,7 +25,6 @@ import jakarta.persistence.metamodel.SetAttribute;
 import jakarta.persistence.metamodel.SingularAttribute;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.hibernate.metamodel.mapping.ordering.ast.PluralAttributePath;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.Instant;
@@ -87,7 +86,7 @@ public class GenericRsqlSpec<T> implements Specification<T> {
                 }
             }
             case NOT_EQUAL -> {
-                if (propertyExpression instanceof PluralAttributePath && "empty".equals(argument)) {
+                if (propertyExpression.getModel() instanceof PluralAttribute && "empty".equals(argument)) {
                     return builder.isNotEmpty(root.get(property));
                 } else if (argument == null || "null".equals(argument)) {
                     return builder.isNotNull(propertyExpression);

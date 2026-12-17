@@ -4,7 +4,7 @@
 
   <groupId>io.github.isys-dcore</groupId>
   <artifactId>generic-auto-crud</artifactId>
-  <version>0.7.6</version>
+  <version>0.8.0</version>
 <!--  <packaging>jar</packaging>-->
   <name>generic-auto-crud</name>
   <url>https://github.com/ISYS-Dcore/generic-auto-crud</url>
@@ -42,7 +42,8 @@
     <maven.compiler.source>21</maven.compiler.source>
     <maven.compiler.target>21</maven.compiler.target>
     <maven.compiler.release>21</maven.compiler.release>
-    <jakarta.version>3.1.0</jakarta.version>
+    <jakarta.persistence.version>3.2.0</jakarta.persistence.version>
+    <jakarta.validation.version>3.1.1</jakarta.validation.version>
     <jakarta.security.version>4.0.0</jakarta.security.version>
     <lombok.version>1.18.30</lombok.version>
     <rsql-parser.version>2.1.0</rsql-parser.version>
@@ -63,9 +64,27 @@
       <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
-        <version>3.5.16</version>
+        <version>4.2.0</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <!-- Override the MongoDB driver managed by the Boot BOM to clear
+           CVE-2026-118581 (fixed 5.14.0), CVE-2026-129933 and
+           CVE-2026-129931 (fixed 5.15.0). -->
+      <dependency>
+        <groupId>org.mongodb</groupId>
+        <artifactId>mongodb-driver-core</artifactId>
+        <version>5.17.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mongodb</groupId>
+        <artifactId>bson</artifactId>
+        <version>5.17.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.mongodb</groupId>
+        <artifactId>bson-record-codec</artifactId>
+        <version>5.17.0</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -119,19 +138,18 @@
     <dependency>
       <groupId>jakarta.validation</groupId>
       <artifactId>jakarta.validation-api</artifactId>
-      <version>${jakarta.version}</version>
+      <version>${jakarta.validation.version}</version>
       <type>jar</type>
-    </dependency>
-    <dependency>
-      <groupId>jakarta.platform</groupId>
-      <artifactId>jakarta.jakartaee-api</artifactId>
-      <version>9.1.0</version> <!-- Use 10.0.0 for Jakarta EE 10 -->
-      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>jakarta.persistence</groupId>
       <artifactId>jakarta.persistence-api</artifactId>
-      <version>${jakarta.version}</version>
+      <version>${jakarta.persistence.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>jakarta.security.enterprise</groupId>
@@ -201,6 +219,11 @@
       <dependency>
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-test-autoconfigure</artifactId>
+          <scope>test</scope>
+      </dependency>
+      <dependency>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-webmvc-test</artifactId>
           <scope>test</scope>
       </dependency>
       <!--    END of Others generics Dependencies-->
