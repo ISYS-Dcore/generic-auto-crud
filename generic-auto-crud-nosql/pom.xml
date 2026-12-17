@@ -15,6 +15,28 @@
     NoSQL / MongoDB support for generic-auto-crud: generic MongoDB documents,
     repositories, services, caching and RSQL-to-Mongo-criteria query support.
   </description>
+  <url>https://github.com/ISYS-Dcore/generic-auto-crud</url>
+  <licenses>
+    <license>
+      <name>The Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>SombraDmf</id>
+      <name>Domingos Masta</name>
+      <email>e1000014692@gmail.com</email>
+      <organization>ISYS - Dcore</organization>
+      <organizationUrl>https://github.com/ISYS-Dcore</organizationUrl>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:git@github.com:ISYS-Dcore/generic-auto-crud.git</connection>
+    <developerConnection>scm:git@github.com:ISYS-Dcore/generic-auto-crud.git</developerConnection>
+    <url>https://github.com/ISYS-Dcore/generic-auto-crud/tree/main</url>
+  </scm>
 
   <dependencies>
     <dependency>
